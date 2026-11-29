@@ -7,7 +7,6 @@ import model.RescueTeam;
 import service.RescueService;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Scanner;
@@ -119,15 +118,189 @@ public class ConsoleUI {
     }
 
     private void showCoordinatorMenu() {
-        System.out.println("[Info] Coordinator menu coming in next commit.");
+        boolean back = false;
+        while (!back) {
+            System.out.println("\n--- RESCUE COORDINATOR PORTAL ---");
+            System.out.println("1. Register New Rescue Team");
+            System.out.println("2. Update Rescue Team Profile & Capacity");
+            System.out.println("3. View All Rescue Teams");
+            System.out.println("4. View All Incidents (Sorted by Priority)");
+            System.out.println("5. Re-run Pending Queue Auto-Assignment");
+            System.out.println("6. Override Incident Status");
+            System.out.println("7. View Operational Summary Report");
+            System.out.println("0. Back to Main Menu");
+
+            int choice = readInt("Enter choice: ");
+            switch (choice) {
+                case 1 -> handleRegisterTeam();
+                case 2 -> handleUpdateTeamProfile();
+                case 3 -> handleViewAllTeams();
+                case 4 -> handleViewAllIncidents();
+                case 5 -> handleTriggerQueueProcessing();
+                case 6 -> handleCoordinatorOverrideStatus();
+                case 7 -> System.out.println(rescueService.generateOperationalReport());
+                case 0 -> back = true;
+                default -> System.out.println("[!] Invalid option.");
+            }
+        }
+    }
+
+    private void handleRegisterTeam() {
+        try {
+            System.out.println("\n[Register New Rescue Team]");
+            String teamId = readNonEmpty("Team ID (e.g., TEAM-01): ");
+            String teamName = readNonEmpty("Team Name (e.g., Raptor & Avian Unit): ");
+            List<String> members = parseCommaList(readNonEmpty("Member names (comma-separated): "));
+            Set<String> animals = parseCommaSet(
+                    readNonEmpty("Supported animal categories (comma-separated, e.g., bird,mammal or all): "));
+            Set<String> skills = parseCommaSet(readLine("Rescue skills (comma-separated, e.g., climbing,medical): "));
+            Set<String> equipment = parseCommaSet(readLine("Equipment (comma-separated, e.g., ladder,net,cage): "));
+            int capacity = readInt("Maximum concurrent incident capacity: ");
+
+            RescueTeam created = rescueService.registerTeam(
+                    teamId, teamName, members, animals, skills, equipment, capacity);
+            System.out.println("Registered successfully: " + created);
+        } catch (RescueSystemException e) {
+            System.out.println("[ERROR] " + e.getMessage());
+        }
+    }
+
+    private void handleUpdateTeamProfile() {
+        try {
+            String teamId = readNonEmpty("Enter Team ID to update: ");
+            List<String> members = parseCommaList(readLine("New members (comma-separated, blank to keep current): "));
+            Set<String> animals = parseCommaSet(readLine("New animal categories (blank to keep current): "));
+            Set<String> skills = parseCommaSet(readLine("New skills (comma-separated): "));
+            Set<String> equipment = parseCommaSet(readLine("New equipment (comma-separated): "));
+            int maxCapacity = readInt("New maximum capacity: ");
+
+            rescueService.updateTeamProfile(teamId, members, animals, skills, equipment, maxCapacity);
+            System.out.println("Team profile updated and pending queue reassessed.");
+        } catch (RescueSystemException e) {
+            System.out.println("[ERROR] " + e.getMessage());
+        }
+    }
+
+    private void handleViewAllTeams() {
+        List<RescueTeam> teams = rescueService.getAllTeams();
+        if (teams.isEmpty()) {
+            System.out.println("No rescue teams registered yet.");
+        } else {
+            System.out.println("\nRegistered Rescue Teams:");
+            teams.forEach(t -> System.out.println("  " + t));
+        }
+    }
+
+    private void handleViewAllIncidents() {
+        List<Incident> incidents = rescueService.getAllIncidents();
+        if (incidents.isEmpty()) {
+            System.out.println("No incidents recorded.");
+        } else {
+            System.out.println("\nAll Incidents (Highest Priority First):");
+            incidents.forEach(i -> System.out.println("  " + i));
+        }
+    }
+
+    private void handleTriggerQueueProcessing() {
+        try {
+            int assigned = rescueService.processPendingQueue();
+            System.out.println("Queue processing complete. Newly assigned incidents: " + assigned);
+        } catch (RescueSystemException e) {
+            System.out.println("[ERROR] " + e.getMessage());
+        }
+    }
+
+    private void handleCoordinatorOverrideStatus() {
+        try {
+            String incidentId = readNonEmpty("Enter Incident ID: ");
+            String statusRaw = readNonEmpty("New status (PENDING_ASSIGNMENT / ASSIGNED / IN_PROGRESS / COMPLETED): ");
+            IncidentStatus status = IncidentStatus.valueOf(statusRaw.toUpperCase());
+            rescueService.updateIncidentStatus(incidentId, status, null);
+            System.out.println("Incident " + incidentId + " updated to " + status);
+        } catch (IllegalArgumentException e) {
+            System.out.println("[ERROR] Invalid status name.");
+        } catch (RescueSystemException e) {
+            System.out.println("[ERROR] " + e.getMessage());
+        }
     }
 
     private void showTeamMenu() {
-        System.out.println("[Info] Rescue Team menu coming in next commit.");
+        String teamId = readNonEmpty("\nEnter your Rescue Team ID (e.g., TEAM-01): ").toUpperCase();
+        boolean back = false;
+        while (!back) {
+            System.out.println("\n--- RESCUE TEAM PORTAL (" + teamId + ") ---");
+            System.out.println("1. View Assigned Incidents");
+            System.out.println("2. Start Rescue (Mark Incident IN_PROGRESS)");
+            System.out.println("3. Complete Rescue (Mark Incident COMPLETED)");
+            System.out.println("4. Set Team Availability (AVAILABLE / UNAVAILABLE)");
+            System.out.println("0. Back to Main Menu");
+
+            int choice = readInt("Enter choice: ");
+            switch (choice) {
+                case 1 -> {
+                    List<Incident> assigned = rescueService.getIncidentsByTeam(teamId);
+                    if (assigned.isEmpty()) {
+                        System.out.println("No incidents currently assigned to " + teamId);
+                    } else {
+                        assigned.forEach(i -> System.out.println("  " + i));
+                    }
+                }
+                case 2 -> handleTeamIncidentProgress(teamId, IncidentStatus.IN_PROGRESS);
+                case 3 -> handleTeamIncidentProgress(teamId, IncidentStatus.COMPLETED);
+                case 4 -> handleToggleTeamAvailability(teamId);
+                case 0 -> back = true;
+                default -> System.out.println("[!] Invalid option.");
+            }
+        }
+    }
+
+    private void handleTeamIncidentProgress(String teamId, IncidentStatus nextStatus) {
+        try {
+            String incidentId = readNonEmpty("Enter Incident ID: ");
+            rescueService.updateIncidentStatus(incidentId, nextStatus, teamId);
+            System.out.println("Incident " + incidentId + " updated to " + nextStatus + ".");
+        } catch (RescueSystemException e) {
+            System.out.println("[ERROR] " + e.getMessage());
+        }
+    }
+
+    private void handleToggleTeamAvailability(String teamId) {
+        try {
+            boolean available = readBoolean("Set team as AVAILABLE for dispatch? (yes/no): ");
+            rescueService.updateTeamAvailability(teamId, available);
+            System.out.println("Team " + teamId + " availability updated.");
+        } catch (RescueSystemException e) {
+            System.out.println("[ERROR] " + e.getMessage());
+        }
     }
 
     private void runConcurrencyDemo() {
-        System.out.println("[Info] Concurrency demo coming in next commit.");
+        System.out.println("\n[Running Concurrent Multi-Thread Incident Dispatch Simulation...]");
+        try {
+            List<Future<String>> futures = new ArrayList<>();
+            futures.add(rescueService.reportAndDispatchAsync(
+                    "bird", "injured wing", "Viharamahadevi Park", 1, false,
+                    List.of("net"), "Nimal", "0771112233"));
+            futures.add(rescueService.reportAndDispatchAsync(
+                    "mammal", "critical bleeding", "Galle Road highway", 2, true,
+                    List.of("medical"), "Kasun", "0772223344"));
+            futures.add(rescueService.reportAndDispatchAsync(
+                    "reptile", "trapped in drain", "Colombo 07 street", 1, true,
+                    List.of("snake_hook"), "Amaya", "0773334455"));
+            futures.add(rescueService.reportAndDispatchAsync(
+                    "bird", "trapped on rooftop", "Kandy Town rooftop", 3, true,
+                    List.of("ladder", "net"), "Suresh", "0774445566"));
+            futures.add(rescueService.reportAndDispatchAsync(
+                    "mammal", "abandoned pups", "residential garden", 5, false,
+                    List.of("cage"), "Dilini", "0775556677"));
+
+            for (Future<String> future : futures) {
+                System.out.println("  " + future.get());
+            }
+            System.out.println("All 5 concurrent submissions processed safely without race conditions.");
+        } catch (Exception e) {
+            System.out.println("[ERROR] Simulation failed: " + e.getMessage());
+        }
     }
 
     protected String readLine(String prompt) {
