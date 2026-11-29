@@ -1,1 +1,5 @@
 teamId,teamName,members,animalCategories,rescueSkills,equipment,status,maxCapacity,activeWorkload
+TEAM-01,Avian & Raptor Response,Kamal;Nuwan,bird,climbing;avian_handling,ladder;net;cage,AVAILABLE,2,0
+TEAM-02,Urban Mammal & Highway Unit,Ruwan;Tharindu;Sanduni,mammal,medical;sedation;traffic_control,medical;cage;stretcher,AVAILABLE,2,0
+TEAM-03,Reptile & Snake Extraction,Chaminda;Isuru,reptile;amphibian,snake_handling;confined_space,snake_hook;tongs;transport_box,AVAILABLE,2,0
+TEAM-04,Coastal & General Rapid Squad,Dilshan;Pavithra,all,water_rescue;first_aid,net;cage;medical,AVAILABLE,1,0
