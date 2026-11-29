@@ -1,1 +1,7 @@
 incidentId,animalType,condition,location,animalCount,immediateDanger,specialRequirements,reporterName,reporterContact,createdAt,priorityScore,priorityLevel,status,assignedTeamId
+INC-1001,mammal,critical bleeding,Galle Road highway,2,true,medical;stretcher,Kasun Perera,0772223344,2026-11-29T08:15:00,95,CRITICAL,IN_PROGRESS,TEAM-02
+INC-1002,bird,trapped on rooftop,Kandy Town rooftop,3,true,ladder;net,Suresh Silva,0774445566,2026-11-29T08:40:00,95,CRITICAL,ASSIGNED,TEAM-01
+INC-1003,reptile,trapped in drain,Colombo 07 street,1,true,snake_hook,Amaya Fernando,0773334455,2026-11-29T09:10:00,83,CRITICAL,PENDING_ASSIGNMENT,
+INC-1004,mammal,abandoned pups,residential garden,5,false,cage,Dilini Jayawardena,0775556677,2026-11-29T09:30:00,38,MEDIUM,PENDING_ASSIGNMENT,
+INC-1005,bird,injured wing,Viharamahadevi Park,1,false,net,Nimal Bandara,0771112233,2026-11-29T10:05:00,38,MEDIUM,PENDING_ASSIGNMENT,
+INC-1006,marine,displaced turtle,Mount Lavinia beach,1,false,net,Tharindu Dias,0776667788,2026-11-29T10:25:00,18,LOW,PENDING_ASSIGNMENT,
