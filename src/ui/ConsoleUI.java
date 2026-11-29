@@ -32,7 +32,6 @@ public class ConsoleUI {
             System.out.println("1. Reporter Portal (Report & Track Incidents)");
             System.out.println("2. Rescue Coordinator Portal (Manage Teams & Oversight)");
             System.out.println("3. Rescue Team Portal (View Missions & Update Progress)");
-            System.out.println("4. Run Multithreading Dispatch Simulation (Viva Demo)");
             System.out.println("0. Exit Application");
             System.out.println("-------------------------------------------------------");
 
@@ -41,13 +40,12 @@ public class ConsoleUI {
                 case 1 -> showReporterMenu();
                 case 2 -> showCoordinatorMenu();
                 case 3 -> showTeamMenu();
-                case 4 -> runConcurrencyDemo();
                 case 0 -> {
                     System.out.println("Shutting down worker threads and exiting...");
                     rescueService.shutdown();
                     running = false;
                 }
-                default -> System.out.println("[!] Invalid choice. Please select 0-4.");
+                default -> System.out.println("[!] Invalid choice. Please select 0-3.");
             }
         }
     }
@@ -271,35 +269,6 @@ public class ConsoleUI {
             System.out.println("Team " + teamId + " availability updated.");
         } catch (RescueSystemException e) {
             System.out.println("[ERROR] " + e.getMessage());
-        }
-    }
-
-    private void runConcurrencyDemo() {
-        System.out.println("\n[Running Concurrent Multi-Thread Incident Dispatch Simulation...]");
-        try {
-            List<Future<String>> futures = new ArrayList<>();
-            futures.add(rescueService.reportAndDispatchAsync(
-                    "bird", "injured wing", "Viharamahadevi Park", 1, false,
-                    List.of("net"), "Nimal", "0771112233"));
-            futures.add(rescueService.reportAndDispatchAsync(
-                    "mammal", "critical bleeding", "Galle Road highway", 2, true,
-                    List.of("medical"), "Kasun", "0772223344"));
-            futures.add(rescueService.reportAndDispatchAsync(
-                    "reptile", "trapped in drain", "Colombo 07 street", 1, true,
-                    List.of("snake_hook"), "Amaya", "0773334455"));
-            futures.add(rescueService.reportAndDispatchAsync(
-                    "bird", "trapped on rooftop", "Kandy Town rooftop", 3, true,
-                    List.of("ladder", "net"), "Suresh", "0774445566"));
-            futures.add(rescueService.reportAndDispatchAsync(
-                    "mammal", "abandoned pups", "residential garden", 5, false,
-                    List.of("cage"), "Dilini", "0775556677"));
-
-            for (Future<String> future : futures) {
-                System.out.println("  " + future.get());
-            }
-            System.out.println("All 5 concurrent submissions processed safely without race conditions.");
-        } catch (Exception e) {
-            System.out.println("[ERROR] Simulation failed: " + e.getMessage());
         }
     }
 
